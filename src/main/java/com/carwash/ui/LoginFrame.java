@@ -1,6 +1,7 @@
 package com.carwash.ui;
 
 import com.carwash.dao.UserDAO;
+import com.carwash.model.User;
 
 import javax.swing.*;
 import java.awt.*;
@@ -63,8 +64,11 @@ public class LoginFrame extends JFrame {
         try {
             boolean ok = userDAO.authenticate(user, pass);
             if (ok) {
+                User u = userDAO.findByUsername(user);
                 JOptionPane.showMessageDialog(this, "Ingreso exitoso", "OK", JOptionPane.INFORMATION_MESSAGE);
-                // TODO: abrir panel según rol
+                DashboardFrame dash = new DashboardFrame(u);
+                dash.setVisible(true);
+                this.dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos", "Error", JOptionPane.ERROR_MESSAGE);
             }

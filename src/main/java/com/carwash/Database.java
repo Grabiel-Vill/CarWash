@@ -4,6 +4,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 import javax.sql.DataSource;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -12,14 +14,24 @@ public class Database {
     private static HikariDataSource ds;
 
     static {
-        try (InputStream in = Database.class.getClassLoader().getResourceAsStream("config.properties")) {
-            Properties p = new Properties();
-            if (in != null) {
-                p.load(in);
+        Properties p = new Properties();
+        // 1) check external file at working directory
+        File external = new File("./config.properties");
+        try {
+            if (external.exists()) {
+                try (InputStream in = new FileInputStream(external)) {
+                    p.load(in);
+                }
             } else {
-                // try example
-                try (InputStream ex = Database.class.getClassLoader().getResourceAsStream("config.example.properties")) {
-                    if (ex != null) p.load(ex);
+                // 2) try classpath config.properties
+                try (InputStream in = Database.class.getClassLoader().getResourceAsStream("config.properties")) {
+                    if (in != null) p.load(in);
+                    else {
+                        // 3) fallback to example
+                        try (InputStream ex = Database.class.getClassLoader().getResourceAsStream("config.example.properties")) {
+                            if (ex != null) p.load(ex);
+                        }
+                    }
                 }
             }
 
