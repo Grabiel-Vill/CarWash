@@ -1,0 +1,7 @@
+# Ignore build and IDE files
+target/
+*.log
+*.iml
+.idea/
+.vscode/
+src/main/resources/config.properties
